@@ -2,7 +2,7 @@
   "name": "vertpad",
   "version": "0.1.0",
   "private": true,
-  "description": "Vert Pad: launch 1 to 3 coins at once on Raydium LaunchLab or pump.fun, from your own wallet.",
+  "description": "Vert Pad: launch a coin on Raydium LaunchLab or pump.fun, from your own wallet.",
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.js",

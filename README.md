@@ -1,6 +1,6 @@
 # Vert Pad
 
-Launch **1 to 3 coins at once** on **Raydium LaunchLab** or **pump.fun**, from your own wallet. One wallet approval covers the batch; each coin succeeds or fails on its own.
+Launch a coin on **Raydium LaunchLab** or **pump.fun**, from your own wallet, one coin at a time.
 
 Status: first build. **Not yet run against a live network.** Test on devnet before mainnet.
 
@@ -47,10 +47,10 @@ LaunchLab charges a protocol fee, a platform fee and a creator fee on each trade
 
 pump.fun launches use an address lookup table, which each wallet sets up once.
 
-## How a batch works
+## How a launch works
 
-1. The wallet signs a free sign-in message; the server opens a launch session for up to 3 coins.
-2. Each coin's image and details are saved.
-3. The browser builds each launch with the Raydium or pump.fun SDK and checks it (`src/guard.js`, `src/guard-pump.js`): only this coin, and no more SOL than the first buy.
-4. Every launch is dry run, then the wallet approves them all together.
+1. The wallet signs a free sign-in message; the server opens a launch session for one coin.
+2. The coin's image and details are saved.
+3. The browser builds the launch with the Raydium or pump.fun SDK and checks it (`src/guard.js`, `src/guard-pump.js`): only this coin, and no more SOL than the first buy.
+4. The launch is dry run, then the wallet approves it.
 5. The server reads each launch from the chain before listing it.

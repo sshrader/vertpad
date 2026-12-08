@@ -33,7 +33,7 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   const state = async () => (await fetch(base + '/api/state')).json();
 
   const st = await state();
-  check('starts on devnet with a batch of 3', st.cluster === 'devnet' && st.maxBatch === 3);
+  check('starts on devnet with one coin per launch', st.cluster === 'devnet' && st.maxBatch === 1);
   check('the page is told to use the private devnet RPC, but not its address', st.devnetProxy === true && !JSON.stringify(st).includes(String(rpc.address().port)));
   const via = await post('/api/rpc/devnet', { jsonrpc: '2.0', id: 7, method: 'getBalance', params: ['x'] });
   check('devnet calls are forwarded', via.status === 200 && 'result' in via.json, JSON.stringify(via.json));
@@ -52,10 +52,8 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   const meta = (symbol) => post('/api/metadata', { logo, name: 'Coin ' + symbol, symbol }, token);
   const a = await meta('AAA');
   check('first coin saved', a.status === 201 && !!a.json.id);
-  check('same ticker twice is refused', (await meta('aaa')).status === 409);
-  const b = await meta('BBB'), c = await meta('CCC');
-  check('second and third coin saved', b.status === 201 && c.status === 201);
-  check('a fourth coin is refused', (await meta('DDD')).status === 409);
+  check('a second coin in the same launch is refused', (await meta('BBB')).status === 409);
+  check('the same ticker twice is refused', (await meta('aaa')).status === 409);
 
   // A launch transaction as the chain would report it.
   const fakeTx = (mint, uri, opts = {}) => {
@@ -64,17 +62,28 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
     return { meta: { err: opts.err || null }, transaction: { message: { header: { numRequiredSignatures: 2 }, accountKeys: keys, instructions: [{ programIdIndex: 2, data: chain.b58encode(Buffer.concat([Buffer.from([1, 2, 3]), Buffer.from(uri)])) }] } } };
   };
   const sigOf = () => chain.b58encode(crypto.randomBytes(64));
-  const launch = async (coin, opts, uri) => { const mint = wallet().address, signature = sigOf(); txs[signature] = fakeTx(mint, uri || coin.json.uri, opts); return { mint, res: await post('/api/launched', { id: coin.json.id, mint, signature }, token) }; };
+  const launch = async (coin, opts, uri, tok) => { const mint = wallet().address, signature = sigOf(); txs[signature] = fakeTx(mint, uri || coin.json.uri, opts); return { mint, res: await post('/api/launched', { id: coin.json.id, mint, signature }, tok || token) }; };
 
   check('another platform is refused', (await launch(a, { platform: wallet().address })).res.status === 422);
   check('someone else\'s transaction is refused', (await launch(a, { payer: wallet().address })).res.status === 422);
   check('a failed transaction is refused', (await launch(a, { err: { x: 1 } })).res.status === 422);
-  check('different metadata is refused', (await launch(a, {}, b.json.uri)).res.status === 422);
+  check('different metadata is refused', (await launch(a, {}, 'https://elsewhere.example/metadata/other.json')).res.status === 422);
   const la = await launch(a);
   check('a real launch is listed', la.res.status === 200, JSON.stringify(la.res.json));
-  check('the same batch coin cannot be listed twice', (await launch(a)).res.status === 400);
-  check('second and third list too', (await launch(b)).res.status === 200 && (await launch(c)).res.status === 200);
-  check('session ends when the batch is done', (await meta('EEE')).status === 401);
+  { const t = await launch(a); check('the same coin cannot be listed twice', t.res.status === 400 || t.res.status === 401, JSON.stringify(t.res.json)); }
+  check('session ends when the launch is done', (await meta('EEE')).status === 401);
+  // The next coin is a new session.
+  const again = async (symbol) => {
+    const ch2 = (await post('/api/challenge', { wallet: me.address })).json;
+    const rs2 = await post('/api/reserve', { wallet: me.address, nonce: ch2.nonce, signature: me.sign(ch2.message) });
+    const md = await post('/api/metadata', { logo, name: 'Coin ' + symbol, symbol }, rs2.json.token);
+    return { rs2, md, tok: rs2.json.token };
+  };
+  const b = await again('BBB');
+  check('a second launch starts a new session', b.rs2.status === 200 && b.md.status === 201, JSON.stringify([b.rs2.json, b.md.json]));
+  { const l = await launch(b.md, undefined, undefined, b.tok); check('the second coin lists', l.res.status === 200, JSON.stringify(l.res.json)); }
+  const c = await again('CCC');
+  check('the third coin lists', c.md.status === 201 && (await launch(c.md, undefined, undefined, c.tok)).res.status === 200);
   const after = await state();
   check('three launches are on the list', after.count === 3);
 

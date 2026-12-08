@@ -1,5 +1,5 @@
 'use strict';
-// Vert Pad: launch 1 to 3 coins at once on Raydium LaunchLab or pump.fun. The launcher uploads the images, signs everything from their own wallet and pays the fees.
+// Vert Pad: launch a coin on Raydium LaunchLab or pump.fun. The launcher uploads the images, signs everything from their own wallet and pays the fees.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +20,7 @@ const B58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const ED25519_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
 const CHALLENGE_TTL = 5 * 60 * 1000;
 const HOLD_TTL = 15 * 60 * 1000; // how long a launch session lasts
-const MAX_BATCH = 3; // coins per launch session
+const MAX_BATCH = 1; // coins per launch session: one at a time
 // Raydium's own platform config. Used until the owner makes Vert Pad's own (admin page) and sets PLATFORM_ID.
 const RAYDIUM_PLATFORM = { mainnet: '4Bu96XjU84XjPDSpveTVf6LYGCkfW5FK7SNkREWcEfV4', devnet: '2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a' };
 const RETRY_MS = Number(process.env.LAUNCH_RETRY_MS) || 1500; // wait between looks for a fresh launch on the chain
@@ -323,8 +323,8 @@ async function createMetadata(req, res) {
   if (website === null) return send(res, 400, { error: 'Website must be a link starting with https://.' });
   a.hold.pending = a.hold.pending || {};
   const waiting = Object.values(a.hold.pending);
-  if (waiting.length >= MAX_BATCH) return send(res, 409, { error: 'A batch holds ' + MAX_BATCH + ' coins at most.' });
-  if (waiting.some((p) => p.symbol.toUpperCase() === symbol.toUpperCase())) return send(res, 409, { error: 'Each coin in a batch needs its own ticker.' });
+  if (waiting.length >= MAX_BATCH) return send(res, 409, { error: 'One coin per launch. Press Review Launch again to start over.' });
+  if (waiting.some((p) => p.symbol.toUpperCase() === symbol.toUpperCase())) return send(res, 409, { error: 'That ticker is already waiting in this launch.' });
   const id = crypto.randomBytes(8).toString('hex');
   const base = baseUrl(req);
   fs.writeFileSync(path.join(IMG_DIR, id + '.png'), logo);

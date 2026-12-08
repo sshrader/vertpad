@@ -1,4 +1,4 @@
-// Browser side of Vert Pad: builds 1 to 3 launches (Raydium LaunchLab here, pump.fun in pump.js), checks them, has the wallet approve them together, sends them.
+// Browser side of Vert Pad: builds one launch (Raydium LaunchLab here, pump.fun in pump.js), checks them, has the wallet approve them together, sends them.
 // Bundled to dist/launch.js by build.mjs and exposed as window.VertPadLaunch.
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { NATIVE_MINT, TOKEN_PROGRAM_ID, createCloseAccountInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';
@@ -34,7 +34,7 @@ export async function airdrop(address, sol) {
 // coins: [{ id, name, symbol, uri, buySol }]. Returns one result per coin: { id, symbol, mint, ok, signature, atomic, error, buyError }.
 export async function launchBatch(opts, step) {
   const { venue, cluster, wallet, user, programId, platformId, coins } = opts;
-  if (!coins.length || coins.length > MAX_BATCH) throw new Error('A batch holds 1 to ' + MAX_BATCH + ' coins.');
+  if (!coins.length || coins.length > MAX_BATCH) throw new Error('Launch one coin at a time.');
   if (venue === 'pump') return launchPumpBatch(opts, step);
   const userKey = new PublicKey(user), program = new PublicKey(programId), platformKey = new PublicKey(platformId);
 

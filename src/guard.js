@@ -3,7 +3,7 @@
 import { ComputeBudgetProgram, PublicKey, SystemProgram } from '@solana/web3.js';
 import { ASSOCIATED_TOKEN_PROGRAM_ID, NATIVE_MINT, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from '@solana/spl-token';
 
-export const MAX_BATCH = 3;
+export const MAX_BATCH = 1;
 
 export async function checkLaunchTx(conn, tx, { user, mint, program, platform, lamports, first }) {
   const msg = tx.message;

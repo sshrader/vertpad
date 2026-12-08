@@ -17,8 +17,8 @@
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-tab]');if(a){e.preventDefault();showTab(a.dataset.tab);try{history.replaceState(null,'','#'+a.dataset.tab)}catch(x){}window.scrollTo(0,0)}});
   showTab((location.hash||'').slice(1));
 
-  /* ---------- 1 to 3 coin forms ---------- */
-  function maxBatch(){return (st&&st.maxBatch)||3}
+  /* ---------- the coin form (one coin per launch) ---------- */
+  function maxBatch(){return (st&&st.maxBatch)||1}
   function q(c,s){return c.box.querySelector(s)}
   var venue='launchlab';try{if(localStorage.getItem('vertpad-venue')==='pump')venue='pump'}catch(e){}
   var NAMES={launchlab:'Raydium LaunchLab',pump:'pump.fun'};
@@ -37,25 +37,13 @@
   var cards=null,search=0; // AI suggestion cards on screen
   function symbolOf(c){return q(c,'.tk').value.trim().toUpperCase().replace(/^\$/,'')}
   function buyOf(c){var v=q(c,'.buy').value.trim().replace(',','.')||'0';return /^\./.test(v)?'0'+v:v}
-  // Three slots at the top show the batch as it fills. An empty slot adds a coin.
-  function drawRail(){
-    var r=$('rail');r.textContent='';
-    for(var i=0;i<maxBatch();i++){(function(c,i){
-      var b=el('button','slot'+(c?' full':''));b.type='button';b.disabled=!c&&(running||i>coins.length);
-      var pic=el('span','pic2',c&&c.logo?'':c?String(i+1):'+');if(c&&c.logo)pic.style.backgroundImage='url('+c.logo+')';b.appendChild(pic);
-      var t=el('span','txt');t.appendChild(el('b',null,c?(symbolOf(c)?'$'+symbolOf(c):'Coin '+(i+1)):'Add coin '+(i+1)));
-      t.appendChild(el('small',null,c?'First buy '+buyOf(c)+' SOL':'Empty slot'));b.appendChild(t);
-      b.addEventListener('click',function(){if(c){c.box.scrollIntoView({behavior:'smooth',block:'start'});q(c,'.nm').focus({preventScroll:true})}else if(!running){$('review').hidden=true;addCoin()}});
-      r.appendChild(b);
-    })(coins[i],i)}
-  }
+  // One coin per launch, so there is no slot rail to draw.
   function redraw(){
-    drawRail();drawVenue();
-    coins.forEach(function(c,i){q(c,'.title').textContent='Coin '+(i+1)+(symbolOf(c)?': $'+symbolOf(c):'');q(c,'.remove').hidden=coins.length<2;q(c,'.buyhint').textContent='0 to '+((st&&st.maxBuy)||5)+' SOL'});
-    $('add').disabled=running||coins.length>=maxBatch();$('addnote').textContent=coins.length+' of '+maxBatch();
+    drawVenue();
+    coins.forEach(function(c,i){q(c,'.title').textContent='Your coin'+(symbolOf(c)?': $'+symbolOf(c):'');q(c,'.remove').hidden=true;q(c,'.buyhint').textContent='0 to '+((st&&st.maxBuy)||5)+' SOL'});
     var total=coins.reduce(function(s,c){return s+(+buyOf(c)||0)},0);
-    $('summary').textContent=coins.length+' coin'+(coins.length>1?'s':'')+' · first buys '+(+total.toFixed(3))+' SOL';
-    $('go').textContent='Launch '+coins.length+' coin'+(coins.length>1?'s':'');
+    $('summary').textContent='First buy '+(+total.toFixed(3))+' SOL';
+    $('go').textContent='Launch coin';
     if(cards)markCards();
   }
   function squareTo(im,px){var c=document.createElement('canvas');c.width=c.height=px;var x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,px,px);return c.toDataURL('image/png')}
@@ -89,7 +77,6 @@
     q(c,'.remove').addEventListener('click',function(){if(running)return;coins.splice(coins.indexOf(c),1);box.remove();$('review').hidden=true;redraw()});
     redraw();
   }
-  $('add').addEventListener('click',function(){$('review').hidden=true;addCoin()});
   addCoin();
 
   /* ---------- AI ideas: suggestions that can be put into the slots ---------- */
@@ -104,8 +91,8 @@
     $('review').hidden=true;redraw();
   }
   $('aiall').addEventListener('change',function(){
-    if(this.checked&&!$('ainame').value.trim()){aiSay('Type a coin name and it goes on all '+maxBatch()+' coins.');return}
-    applyName(true);aiSay(this.checked?'The name is on all '+coins.length+' coins.':'',this.checked?'ok':'');
+    if(this.checked&&!$('ainame').value.trim()){aiSay('Type a coin name first.');return}
+    applyName(true);aiSay(this.checked?'The name is on your coin.':'',this.checked?'ok':'');
   });
   $('ainame').addEventListener('input',function(){applyName(false)});
   $('ainame').addEventListener('change',function(){applyName(true)});
@@ -125,7 +112,7 @@
     q(c,'.nm').value=sharedName()||idea.name;q(c,'.tk').value=idea.symbol;
     if(!q(c,'.ds').value.trim()||q(c,'.ds').value===c.aiText){q(c,'.ds').value=c.aiText=idea.description}
     setLogo(c,idea.image||null);redraw();
-    aiSay('$'+idea.symbol+' is in slot '+(n+1)+'.'+(idea.image?'':' Its logo will appear when it is ready.'),'ok');
+    aiSay('$'+idea.symbol+' is filled in below.'+(idea.image?'':' Its logo will appear when it is ready.'),'ok');
     if(!idea.image)idea.draw();
   }
   function markCards(){
@@ -135,8 +122,8 @@
     var card=el('div','aicard'),pic=el('div','aipic','No logo yet');card.appendChild(pic);
     card.appendChild(el('b',null,idea.name));card.appendChild(el('span','tick','$'+idea.symbol));card.appendChild(el('p','note',idea.description));
     var mk=el('button','btn','Make logo');mk.type='button';var top=el('div','row');top.appendChild(mk);card.appendChild(top);
-    var row=el('div','row slotrow'),slots=[];row.appendChild(el('span','note','Use in'));
-    for(var i=0;i<maxBatch();i++){(function(i){var b=el('button','btn','Slot '+(i+1));b.type='button';b.addEventListener('click',function(){useIdea(idea,i)});slots.push(b);row.appendChild(b)})(i)}
+    var row=el('div','row slotrow'),slots=[];
+    for(var i=0;i<maxBatch();i++){(function(i){var b=el('button','btn','Use this');b.type='button';b.addEventListener('click',function(){useIdea(idea,i)});slots.push(b);row.appendChild(b)})(i)}
     card.appendChild(row);
     var busy=null;
     // One drawing at a time per card; resolves to false if no logo could be made.
@@ -235,7 +222,7 @@
     if(!st)return 'The launchpad is still loading. Try again in a moment.';
     var seen={};
     for(var i=0;i<coins.length;i++){
-      var c=coins[i],n='Coin '+(i+1)+': ',s=symbolOf(c),b=buyOf(c);
+      var c=coins[i],n='',s=symbolOf(c),b=buyOf(c);
       if(!q(c,'.nm').value.trim())return n+'add a name.';
       if(!/^[A-Za-z0-9._-]{1,10}$/.test(s))return n+'the ticker needs 1 to 10 letters or digits.';
       if(seen[s])return n+'each coin needs its own ticker.';seen[s]=1;
@@ -254,8 +241,8 @@
       total+=+buyOf(c);row.appendChild(d);row.style.marginBottom='10px';L.appendChild(row);
     });
     $('rvvenue').textContent='Launching on '+NAMES[venue]+'. '+feeText(venue);
-    $('rvnote').textContent=venue==='pump'?'The first time on this wallet, you are asked to approve a one-time lookup table (it lets each launch fit in one transaction). Then your wallet asks you to approve all the launches together. Each coin succeeds or fails on its own.':'Your wallet asks you to approve all the launch transactions together. Nothing is sent before that. Each coin succeeds or fails on its own.';
-    $('rvtotal').textContent=(st.cluster==='mainnet'?'Solana MAINNET (real SOL)':'Solana Devnet (test SOL)')+' · first buys '+(+total.toFixed(3))+' SOL plus network fees and rent for '+coins.length+' coin'+(coins.length>1?'s':'');
+    $('rvnote').textContent=venue==='pump'?'The first time on this wallet, you are asked to approve a one-time lookup table (it lets each launch fit in one transaction). Then your wallet asks you to approve the launch.':'Your wallet asks you to approve the launch transaction. Nothing is sent before that.';
+    $('rvtotal').textContent=(st.cluster==='mainnet'?'Solana MAINNET (real SOL)':'Solana Devnet (test SOL)')+' · first buys '+(+total.toFixed(3))+' SOL plus network fees and rent';
     $('review').hidden=false;$('review').scrollIntoView({behavior:'smooth',block:'nearest'});
   });
   $('edit').addEventListener('click',function(){$('review').hidden=true});
