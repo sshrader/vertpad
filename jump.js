@@ -21,6 +21,7 @@
   }
   colors();
   window.addEventListener('vertpad-theme', function () { colors(); if (!running) draw(); });
+  var hud = document.getElementById('alt'), hudText = '';
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
 
   // Every level gets a still platform within the coin's sideways reach of the one below. Some levels also get a
@@ -146,8 +147,9 @@
     ctx.strokeStyle = INK; ctx.globalAlpha = 0.6; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, R * 0.7, 0, 6.3); ctx.stroke();
     ctx.globalAlpha = 0.85; ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-7, -5); ctx.lineTo(0, 8); ctx.lineTo(7, -5); ctx.lineTo(4, -5); ctx.lineTo(0, 2); ctx.lineTo(-4, -5); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; // a "V"
     ctx.restore();
-    ctx.font = '600 13px ui-monospace,Menlo,monospace'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(' + LIME + ',.8)';
-    ctx.fillText('\u25B2 ' + Math.round(meters).toLocaleString() + ' m', W - 18, H - 18);
+    var txt = Math.round(meters).toLocaleString() + ' m';
+    if (hud) { if (txt !== hudText) { hudText = txt; hud.textContent = txt; } }
+    else { ctx.font = '600 13px ui-monospace,Menlo,monospace'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(' + LIME + ',.8)'; ctx.fillText('\u25B2 ' + Math.round(meters).toLocaleString() + ' m', W - 18, H - 18); }
   }
 
   function frame(t) {
