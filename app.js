@@ -8,10 +8,11 @@
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 
   /* ---------- tabs ---------- */
-  var TABS=['create','explore','fees','guide'];
+  var TABS=['create','explore','play','fees','guide'];
   function showTab(name){
     if(TABS.indexOf(name)<0)name='create';
     TABS.forEach(function(t){$('tab-'+t).hidden=t!==name});
+    if(window.VertPadGame){if(name==='play')window.VertPadGame.enter();else window.VertPadGame.leave()}
     [].slice.call(document.querySelectorAll('.nav a')).forEach(function(a){var on=a.dataset.tab===name;a.className=on?'on':'';if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   }
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-tab]');if(a){e.preventDefault();showTab(a.dataset.tab);try{history.replaceState(null,'','#'+a.dataset.tab)}catch(x){}window.scrollTo(0,0)}});

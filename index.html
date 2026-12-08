@@ -32,6 +32,7 @@
   <nav class="nav" aria-label="Main">
     <a href="#create" data-tab="create" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg><span>Launch</span></a>
     <a href="#explore" data-tab="explore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore</span></a>
+    <a href="#play" data-tab="play"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/><path d="M5 21h14"/></svg><span>Play</span></a>
     <a href="#fees" data-tab="fees"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Claim fees</span></a>
     <a href="#guide" data-tab="guide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Docs</span></a>
   </nav>
@@ -53,6 +54,18 @@
     <div class="grid" id="grid"></div>
     <p class="note" id="lempty" hidden></p>
     <p class="note" id="lcount"></p>
+  </section>
+
+  <!-- Play -->
+  <section id="tab-play" hidden>
+    <div class="playhud" aria-live="polite"><div><span>Altitude</span><b id="pscore">0 m</b></div><div><span>Best</span><b id="pbest">0 m</b></div></div>
+    <div class="playcard" id="pcard">
+      <h1 id="ptitle">Climb to the moon</h1>
+      <p id="pmsg">Hop up the platforms and do not fall.</p>
+      <button class="btn go lg" id="pstart" type="button">Start</button>
+      <p class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>A</kbd> <kbd>D</kbd> to steer &middot; on a phone, press the left or right side</p>
+    </div>
+    <div class="touchhint" aria-hidden="true"><span>&lsaquo;</span><span>&rsaquo;</span></div>
   </section>
 
   <!-- Create Coins -->
