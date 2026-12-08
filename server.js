@@ -163,7 +163,7 @@ function loadBook(c) {
 function saveBook(c, d) { const f = bookFile(c); fs.writeFileSync(f + '.tmp', JSON.stringify(d)); fs.renameSync(f + '.tmp', f); }
 const holdFor = (d, token) => { for (const k of Object.keys(d.holds)) if (d.holds[k].token === token) return { slot: k, hold: d.holds[k] }; return null; };
 const nextId = (d) => String(Object.keys(d.launched).reduce((m, k) => Math.max(m, Number(k) || 0), 0) + 1);
-const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#b6f23a"/><rect x="13" y="30" width="10" height="21" rx="5" fill="#0b2e1f"/><rect x="27" y="13" width="10" height="38" rx="5" fill="#0b2e1f"/><rect x="41" y="22" width="10" height="29" rx="5" fill="#1f7a4a"/></svg>';
+const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#b6f23a"/><rect x="12" y="38" width="8" height="14" rx="4" fill="#07110d"/><rect x="24" y="28" width="8" height="24" rx="4" fill="#07110d"/><rect x="36" y="18" width="8" height="34" rx="4" fill="#07110d"/><circle cx="52" cy="13" r="5" fill="#07110d"/></svg>';
 const shortAddr = (a) => a.slice(0, 4) + '…' + a.slice(-4);
 
 // BTC / SOL spot prices for the header ticker (cached 30s, tries several free sources)
