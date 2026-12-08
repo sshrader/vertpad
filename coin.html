@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/favicon.svg?v=sp2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Coin · Vert Pad</title>
+<meta name="description" content="Launch up to three coins at once on Raydium LaunchLab or pump.fun, from your own wallet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vert Pad">
+<meta property="og:title" content="A coin on Vert Pad">
+<meta property="og:description" content="Launch up to three coins at once on Raydium LaunchLab or pump.fun, from your own wallet.">
+<meta property="og:image" content="https://vertpad.xyz/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A coin on Vert Pad">
+<meta name="twitter:description" content="Launch up to three coins at once on Raydium LaunchLab or pump.fun, from your own wallet.">
+<meta name="twitter:image" content="https://vertpad.xyz/share-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT@9..144,600..700,100&display=swap">
+<meta name="theme-color" content="#0b2e1f">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="app">
+<aside class="side">
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#b6f23a"/><rect x="13" y="30" width="10" height="21" rx="5" fill="#0b2e1f"/><rect x="27" y="13" width="10" height="38" rx="5" fill="#0b2e1f"/><rect x="41" y="22" width="10" height="29" rx="5" fill="#1f7a4a"/></svg><span>Vert Pad</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="/#explore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore</span></a>
+    <a href="/#create"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg><span>Launch</span></a>
+    <a href="/#fees"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Claim fees</span></a>
+    <a href="/#guide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Docs</span></a>
+  </nav>
+  <div class="sidefoot"><span class="net">Network <b id="net">Solana Devnet</b></span></div>
+</aside>
+<main class="main coin">
+<div id="err" class="welcome"><b>That coin is not on Vert Pad.</b><p>Only coins launched here have a page. <a href="/#explore">See the launched coins</a>.</p></div>
+
+<div id="page" hidden>
+  <section class="hero">
+    <div class="pic"><img id="pic" alt=""></div>
+    <div>
+      <h1 id="name"></h1>
+      <div class="tick" id="tick"></div>
+      <div class="chips" id="chips"></div>
+      <p class="desc" id="desc"></p>
+      <div class="row" id="links" style="margin-top:0"></div>
+    </div>
+  </section>
+
+  <h2>Public numbers</h2>
+  <div class="box agentbox"><ul id="notes"></ul></div>
+
+  <h2>Market</h2>
+  <div class="box"><div class="tiles" id="tiles"></div>
+    <div id="curvebox" style="margin-top:10px">
+      <div class="row" style="justify-content:space-between;margin:0 0 4px"><b id="curvename">Bonding curve</b><span class="note" id="curvetxt"></span></div>
+      <div class="bar"><div id="curvebar" style="width:0"></div></div>
+    </div>
+  </div>
+
+  <h2>Top holders</h2>
+  <div class="box scroll"><table class="holders"><thead><tr><th>#</th><th>Wallet</th><th></th><th style="text-align:right">Share</th></tr></thead><tbody id="holders"></tbody></table></div>
+  <p class="note" id="holdnote"></p>
+
+  <h2>Dev and launch</h2>
+  <div class="box"><dl class="kv" id="dev"></dl></div>
+
+  <p class="fine">Numbers are read from the chain and refresh every minute. They describe this coin now and do not predict anything. A coin can lose all of its value. Vert Pad does not vouch for any coin launched here. Nothing here is financial advice. Vert Pad is not affiliated with or endorsed by Hormel Foods or the SPAM&reg; brand.</p>
+</div>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var mint=location.pathname.split('/').pop();
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function short(a){return a?a.slice(0,4)+'…'+a.slice(-4):'unknown'}
+  function fmt(n,d){if(n==null||!isFinite(n))return '–';var a=Math.abs(n);if(a>=1e9)return (n/1e9).toFixed(2)+'B';if(a>=1e6)return (n/1e6).toFixed(2)+'M';if(a>=1e3)return (n/1e3).toFixed(1)+'K';return n.toFixed(d==null?2:d)}
+  function pct(n){return n==null?'–':n.toFixed(n<10?2:1)+'%'}
+  function tile(label,value,sub){var t=el('div','tile');t.appendChild(el('small',null,label));t.appendChild(el('b',null,value));if(sub)t.appendChild(el('i',null,sub));return t}
+  function copy(btn,text){btn.onclick=function(){try{navigator.clipboard.writeText(text).then(function(){btn.textContent='Copied'},function(){btn.textContent='Select and copy'})}catch(e){btn.textContent='Select and copy'}}}
+  function ext(a,href,label,cls){var x=el('a',cls||'btn',label);x.href=href;x.target='_blank';x.rel='noopener';a.appendChild(x)}
+  function addr(c,a){return 'https://explorer.solana.com/address/'+a+(c==='mainnet'?'':'?cluster=devnet')}
+  function lines(ul,list){list.forEach(function(l){var li=el('li',l.level);li.appendChild(el('i',null,l.level==='warn'?'!':l.level==='good'?'+':'>'));li.appendChild(el('span',null,l.text));ul.appendChild(li)})}
+
+  function draw(j){
+    var main=j.cluster==='mainnet',oc=j.onchain||{},cv=oc.pool,pump=j.venue==='pump';
+    $('curvename').textContent=pump?'pump.fun curve':'LaunchLab curve';
+    document.title=j.name+' ($'+j.symbol+') · Vert Pad';
+    var n=$('net');n.textContent=main?'Solana Mainnet':'Solana Devnet';n.className=main?'main':'';
+    $('pic').src=/^\/images\/[a-f0-9]{16}\.png$/.test(j.image||'')?j.image:'/favicon.svg';$('pic').alt=j.name;
+    $('name').textContent=j.name;$('tick').textContent='$'+j.symbol;
+    var chips=$('chips');chips.textContent='';
+    if(j.founder)chips.appendChild(el('span','chip good','Launched by the Vert Pad founder wallet'));
+    chips.appendChild(el('span','chip'+(cv&&cv.complete?' good':''),cv?(cv.complete?'Curve filled':'On the bonding curve'):'Pool not read'));
+    chips.appendChild(el('span','chip',pump?'pump.fun':'Raydium LaunchLab'));
+    $('desc').textContent=j.description||'';
+    var ul=$('notes');ul.textContent='';lines(ul,j.notes||[]);
+    var L=$('links');L.textContent='';
+    ext(L,main?(pump?'https://pump.fun/coin/':'https://raydium.io/launchpad/token/?mint=')+j.mint:addr(j.cluster,j.mint),main?(pump?'Trade on pump.fun':'Trade on Raydium'):'Open on Solana Explorer (devnet)','btn go');
+    if(j.twitter)ext(L,j.twitter,'X / Twitter');
+    if(j.website)ext(L,j.website,'Website');
+    var cp=el('button','btn','Copy mint');cp.type='button';copy(cp,j.mint);L.appendChild(cp);
+
+    var T=$('tiles');T.textContent='';
+    T.appendChild(tile('Market cap',cv&&cv.marketCapSol!=null?fmt(cv.marketCapSol)+' SOL':'–',cv&&cv.priceSol!=null?'price '+cv.priceSol.toExponential(2)+' SOL':''));
+    T.appendChild(tile('Raised',cv?cv.raisedSol.toFixed(2)+' SOL':'–',cv?'of '+cv.targetSol.toFixed(0)+' SOL':''));
+    T.appendChild(tile('Supply',oc.supply!=null?fmt(oc.supply,0):'–','total tokens'));
+    T.appendChild(tile('Holders',oc.holderCount!=null?(oc.holderCount+(oc.holderCountCapped?'+':'')):(oc.holders?oc.holders.filter(function(h){return !h.isCurve}).length+'+':'–'),oc.holderCount!=null?'wallets with a balance':'top 20 accounts only'));
+    T.appendChild(tile('Dev holds',pct(oc.devHoldPct),'of supply, now'));
+    T.appendChild(tile('Top 10',pct(oc.top10Pct),'of supply, curve excluded'));
+    $('curvebox').hidden=!cv;
+    if(cv){$('curvebar').style.width=cv.progress+'%';$('curvetxt').textContent=cv.complete?(pump?'Filled, trades on PumpSwap once moved':cv.migrated?'Moved to a Raydium pool':'Filled, waiting to move'):cv.progress.toFixed(1)+'% filled'}
+
+    var H=$('holders');H.textContent='';
+    (oc.holders||[]).forEach(function(h,i){
+      var tr=el('tr');tr.appendChild(el('td','n',String(i+1)));
+      var w=el('td');
+      if(h.owner&&!h.isCurve){var a=el('a',null,h.short);a.href=addr(j.cluster,h.owner);a.target='_blank';a.rel='noopener';a.className='mono';w.appendChild(a)}
+      else w.appendChild(el('span',null,h.isCurve?'Bonding curve':h.short));
+      if(h.isCurve)w.appendChild(el('span','tag','Curve'));if(h.isDev)w.appendChild(el('span','tag dev','Dev'));
+      tr.appendChild(w);
+      var b=el('td','b'),m=el('div','mini'),f=el('div');f.style.width=Math.min(100,h.pct)+'%';m.appendChild(f);b.appendChild(m);tr.appendChild(b);
+      tr.appendChild(el('td','p',pct(h.pct)));H.appendChild(tr);
+    });
+    $('holdnote').textContent=(oc.holders&&oc.holders.length)?(oc.holderCount==null?'Shows the 20 largest token accounts. A full holder count needs a Helius RPC.':''):'No holder data yet.'+(oc.errors&&oc.errors.length?' Some chain reads failed just now; try again in a minute.':'');
+
+    var D=$('dev');D.textContent='';
+    function row(k,fn){D.appendChild(el('dt',null,k));var dd=el('dd');fn(dd);D.appendChild(dd)}
+    row('Dev wallet',function(dd){var a=el('a',null,short(j.dev));a.href=addr(j.cluster,j.dev);a.target='_blank';a.rel='noopener';dd.appendChild(a);var b=el('button','cp','Copy');b.type='button';copy(b,j.dev);dd.appendChild(b)});
+    row('Dev holding',function(dd){dd.textContent=oc.devHoldPct==null?'not read':pct(oc.devHoldPct)+' of supply'});
+    if(pump)row('Creator fees',function(dd){dd.textContent=j.shareBps?((10000-j.shareBps)/100)+'% to the dev, '+(j.shareBps/100)+'% to Vert Pad':'to the dev wallet'});
+    row('Launched',function(dd){dd.textContent=new Date(j.launchedAt).toLocaleString()});
+    row('Launch transaction',function(dd){var a=el('a',null,j.signature.slice(0,8)+'…');a.href='https://explorer.solana.com/tx/'+j.signature+(main?'':'?cluster=devnet');a.target='_blank';a.rel='noopener';dd.appendChild(a)});
+    row('Mint',function(dd){dd.textContent=j.mint});
+    $('page').hidden=false;
+  }
+  function load(){
+    fetch('/api/coin/'+encodeURIComponent(mint)).then(function(r){if(r.status===404){$('err').style.display='block';$('page').hidden=true;return null}return r.json()}).then(function(j){if(j&&j.mint)draw(j)}).catch(function(e){console.error(e)})
+  }
+  load();setInterval(load,60000);
+})();
+</script>
+</body>
+</html>

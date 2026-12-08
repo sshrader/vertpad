@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vert Pad tab test</title>
+<link rel="stylesheet" href="/style.css">
+<style>main{max-width:760px;margin:0 auto;padding:32px 20px}.tr{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}.tr input{flex:1;min-width:240px}.tr select{width:auto}#out a{display:block;margin-top:8px;word-break:break-all}</style>
+</head>
+<body>
+<main>
+  <h1>Tab test</h1>
+  <p>A temporary page. Paste up to three coin addresses and press the button. It opens one tab per coin, the way a launch does. No wallet, no transaction.</p>
+  <div id="rows"></div>
+  <div class="row"><button class="btn go" id="open" type="button">Open test tabs</button></div>
+  <p id="msg" class="msg" role="status"></p>
+  <div id="out"></div>
+</main>
+<script>
+(function(){
+  var SITES={gmgn:{name:'GMGN',url:'https://gmgn.ai/sol/token/'},padre:{name:'Padre',url:'https://trade.padre.gg/trade/solana/'}};
+  var CA=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,$=function(i){return document.getElementById(i)},rows=[];
+  for(var i=1;i<=3;i++){
+    var d=document.createElement('div');d.className='tr';
+    var inp=document.createElement('input');inp.type='text';inp.placeholder='Coin '+i+' address (CA)';inp.setAttribute('aria-label',inp.placeholder);inp.autocomplete='off';
+    var sel=document.createElement('select');sel.setAttribute('aria-label','Site for coin '+i);
+    Object.keys(SITES).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=SITES[k].name;sel.appendChild(o)});
+    d.appendChild(inp);d.appendChild(sel);$('rows').appendChild(d);rows.push({inp:inp,sel:sel});
+  }
+  function say(t,c){$('msg').textContent=t;$('msg').className='msg'+(c?' '+c:'')}
+  $('open').addEventListener('click',function(){
+    $('out').textContent='';
+    var list=rows.map(function(r){return{ca:r.inp.value.trim(),site:r.sel.value}}).filter(function(x){return x.ca});
+    if(!list.length){say('Paste at least one coin address.','err');return}
+    if(list.some(function(x){return !CA.test(x.ca)})){say('One of those is not a Solana address.','err');return}
+    // Tabs open during the click, then move to the coin a few seconds later, as they would after a launch.
+    var tabs=list.map(function(){var w=null;try{w=window.open('about:blank','_blank')}catch(e){}if(w){try{w.document.body.textContent='Waiting, as if the coin were launching…'}catch(e2){}}return w});
+    say('Opening…');
+    setTimeout(function(){
+      var blocked=0;
+      list.forEach(function(x,i){
+        var url=SITES[x.site].url+x.ca,w=tabs[i],ok=false;
+        try{if(w&&!w.closed){w.opener=null;w.location.href=url;ok=true}}catch(e){}
+        if(!ok)blocked++;
+        var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=(ok?'Opened: ':'Blocked, press to open: ')+url;$('out').appendChild(a);
+      });
+      say(blocked?blocked+' of '+list.length+' tabs did not open. Allow pop-ups for this site and press the button again.':'All '+list.length+' tabs opened.',blocked?'err':'ok');
+    },3000);
+  });
+})();
+</script>
+</body>
+</html>

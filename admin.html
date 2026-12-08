@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg?v=sp2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Admin · Vert Pad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT@9..144,600..700,100&display=swap">
+<meta name="theme-color" content="#0b2e1f">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="band"><a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#b6f23a"/><rect x="13" y="30" width="10" height="21" rx="5" fill="#0b2e1f"/><rect x="27" y="13" width="10" height="38" rx="5" fill="#0b2e1f"/><rect x="41" y="22" width="10" height="29" rx="5" fill="#1f7a4a"/></svg><span>Vert Pad <small>Admin</small></span></a></header>
+<div class="card adm">
+  <div class="toprow"><div class="nav"><a href="/">Home</a></div><div class="side"><span class="net">Network <b id="net">–</b></span></div></div>
+  <div class="body">
+  <p class="sub">Take a coin off the Launches list, clear an open launch session, or list a coin that did not get listed automatically. The password is the <code>ADMIN_TOKEN</code> set on the server. It is kept only on this page and is never saved.</p>
+  <div class="step"><h3>Sign in</h3><div class="in">
+    <div class="fld"><input type="password" id="tok" placeholder="Admin password" autocomplete="off"><button class="go" id="go" type="button">Load</button></div>
+    <div class="msg" id="msg"></div>
+  </div></div>
+  <div class="step" id="listbox" hidden><h3>Launches and sessions</h3><div class="in" id="list"></div></div>
+  <div class="step" id="attach" hidden><h3>List an existing coin</h3><div class="in">
+    <p class="sub">Use this if a coin launched but did not get listed. The server checks the launch transaction on the chain before it saves anything.</p>
+    <div class="fld"><input type="text" id="aname" placeholder="Coin name" maxlength="32"><input type="text" id="asym" placeholder="Ticker" maxlength="10" style="max-width:130px;min-width:100px;flex:0 1 130px"></div>
+    <div class="fld"><input type="text" id="amint" placeholder="Coin (mint) address"></div>
+    <div class="fld"><input type="text" id="asig" placeholder="Launch transaction signature"></div>
+    <div class="row"><button class="go" id="agoBtn" type="button">List coin</button><span class="msg" id="amsg"></span></div>
+  </div></div>
+  <div class="step" id="platbox" hidden><h3>Vert Pad platform account</h3><div class="in">
+    <p class="sub">One time per network. The wallet you connect here owns the platform and receives its trade fee. Afterwards set <code>PLATFORM_ID</code> on the server to the address shown and restart. Until then launches use Raydium's own platform and Vert Pad earns no platform fee.</p>
+    <p class="sub">Current: <code id="platid">–</code></p>
+    <div class="fld"><label>Platform fee % <input type="text" id="pfee" value="0.5" style="max-width:80px"></label><label>Creator fee % <input type="text" id="cfee" value="0.5" style="max-width:80px"></label></div>
+    <div class="row"><button class="go" id="mkplat" type="button">Create platform</button><button type="button" id="claimplat">Claim platform fees</button></div>
+    <div class="log" id="plog"></div>
+  </div></div>
+  <div class="step" id="pumpbox" hidden><h3>pump.fun fee share</h3><div class="in">
+    <p class="sub">Receiving wallet: <code id="pumpwallet">–</code></p>
+    <p class="sub">Each pump.fun coin collects its creator fees in its own vault. <b>Pay out</b> sends the dev and this wallet their parts. The connected wallet pays the network fee.</p>
+    <div class="row"><button type="button" id="chkpump">Check waiting fees</button></div>
+    <div id="pumplist"></div>
+    <div class="log" id="ulog"></div>
+  </div></div>
+  </div>
+</div>
+<script src="/launch.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)},token='';
+  function say(t,c){var m=$('msg');m.textContent=t||'';m.className='msg'+(c?' '+c:'')}
+  function call(path,body){return fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,status:r.status,json:j}})})}
+  function short(a){return a?a.slice(0,4)+'…'+a.slice(-4):''}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  $('agoBtn').addEventListener('click',function(){
+    var m=$('amsg');m.className='msg';m.textContent='';
+    var body={name:$('aname').value.trim(),symbol:$('asym').value.trim().toUpperCase().replace(/^\$/,''),mint:$('amint').value.trim(),signature:$('asig').value.trim()};
+    $('agoBtn').disabled=true;
+    call('/api/admin/attach',body).then(function(r){
+      $('agoBtn').disabled=false;
+      if(r.ok){m.className='msg ok';m.textContent='Listed.';load()}else{m.className='msg err';m.textContent=r.json.error||('Failed ('+r.status+')')}
+    }).catch(function(){$('agoBtn').disabled=false;m.className='msg err';m.textContent='Could not reach the server.'});
+  });
+  function draw(j){
+    var n=$('net');n.textContent=j.cluster==='mainnet'?'Solana Mainnet':'Solana Devnet';n.className=j.cluster==='mainnet'?'main':'';
+    $('attach').hidden=false;$('listbox').hidden=false;$('platbox').hidden=false;$('platid').textContent=j.platformId||'not set (using Raydium\'s platform)';
+    $('pumpbox').hidden=false;$('pumpwallet').textContent=j.pump?j.pump.wallet+' ('+(j.pump.bps/100)+'% of creator fees)':'not set. Set PLATFORM_WALLET on the server to turn pump.fun on.';
+    splitCoins=j.rows.filter(function(b){return b.venue==='pump'&&b.shareBps>0});cluster=j.cluster;
+    var box=$('list');box.textContent='';
+    if(!j.rows.length)box.appendChild(el('p','note','Nothing here yet.'));
+    j.rows.forEach(function(b){
+      var row=el('div','rowx'),left=el('div');
+      var title=b.state==='launched'?('$'+b.symbol+(b.name?' · '+b.name:'')):'Open launch session';
+      left.appendChild(el('b',null,title));left.appendChild(el('span','st '+b.state,b.state==='held'?'open '+Math.ceil(b.holdSeconds/60)+' min':b.state));
+      row.appendChild(left);
+      var label=b.state==='launched'?'Remove from list':'Clear session';
+      var btn=el('button',b.state==='launched'?'warn':'',label);btn.type='button';
+      btn.addEventListener('click',function(){
+        var msg=b.state==='launched'?'Remove $'+b.symbol+' from the Launches list? The coin itself stays on-chain.':'Clear this launch session?';
+        if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='Press again to confirm';setTimeout(function(){btn.dataset.sure='';btn.textContent=label},4000);say(msg);return}
+        btn.disabled=true;
+        call('/api/admin/release',{id:b.id}).then(function(r){if(r.ok){say('Done.','ok');load()}else{say(r.json.error||'Failed ('+r.status+')','err');btn.disabled=false}});
+      });
+      row.appendChild(btn);
+      var meta=[];if(b.dev)meta.push('wallet '+short(b.dev));if(b.at)meta.push(new Date(b.at).toLocaleString());
+      if(meta.length)row.appendChild(el('div','meta',meta.join('  ·  ')));
+      if(b.mint){var m=el('div','meta');var a=el('a',null,b.mint);a.href='/coin/'+b.mint;m.appendChild(a);row.appendChild(m)}
+      box.appendChild(row);
+    });
+  }
+  function load(){
+    token=$('tok').value.trim();if(!token){say('Enter the admin password.','err');return}
+    call('/api/admin/state').then(function(r){
+      if(r.status===401){say('Wrong password.','err');$('listbox').hidden=true;return}
+      if(r.status===503){say(r.json.error||'Admin tools are off. Set ADMIN_TOKEN on the server.','err');return}
+      if(r.status===429){say(r.json.error,'err');return}
+      if(!r.ok){say(r.json.error||'Failed ('+r.status+')','err');return}
+      if(!$('msg').classList.contains('ok'))say('');draw(r.json);
+    }).catch(function(){say('Could not reach the server.','err')});
+  }
+  var splitCoins=[],cluster='devnet';
+  // Which RPC the launch code should use is the server's choice.
+  fetch('/api/state').then(function(r){return r.json()}).then(function(j){window.VERTPAD_DEVNET_PROXY=!!j.devnetProxy}).catch(function(){});
+  function ulog(t){var d=document.createElement('div');d.textContent=t+'…';$('ulog').appendChild(d);return function(s,x){d.className=s;d.textContent=t+(x?': '+x:'')}}
+  async function checkPump(){
+    var box=$('pumplist');box.textContent='';
+    if(!window.VertPadLaunch){box.textContent='Launch code missing. Run npm run build.';return}
+    if(!splitCoins.length){box.appendChild(el('p','note','No pump.fun coins with a fee share yet.'));return}
+    $('chkpump').disabled=true;
+    for(var i=0;i<splitCoins.length;i++){
+      await (async function(c){
+        var row=el('div','feerow'),t=el('span',null,'$'+c.symbol+': reading…');row.appendChild(t);box.appendChild(row);
+        try{
+          var n=await window.VertPadLaunch.pumpCoinFees(cluster,c.mint);
+          t.textContent='$'+c.symbol+': '+n.toFixed(6)+' SOL waiting, '+(c.shareBps/100)+'% is yours';
+          if(n>0){var b=el('button','go','Pay out');b.type='button';row.appendChild(b);b.addEventListener('click',async function(){
+            var p=(window.phantom&&window.phantom.solana)||window.solana;$('ulog').textContent='';
+            if(!p){ulog('Wallet')('err','Phantom was not found');return}
+            b.disabled=true;
+            try{var r=await p.connect();await window.VertPadLaunch.payOutPumpFees({cluster:cluster,wallet:p,user:r.publicKey.toString(),mint:c.mint},ulog);checkPump()}catch(e){console.error(e);ulog('Stopped')('err',(e&&e.message)||String(e));b.disabled=false}
+          })}
+        }catch(e){console.error(e);t.textContent='$'+c.symbol+': could not read'}
+      })(splitCoins[i]);
+    }
+    $('chkpump').disabled=false;
+  }
+  $('chkpump').addEventListener('click',checkPump);
+  var st=null;
+  function plog(t){var d=document.createElement('div');d.textContent=t+'…';$('plog').appendChild(d);return function(s,x){d.className=s;d.textContent=t+(x?': '+x:'')}}
+  async function withWallet(fn){
+    var p=(window.phantom&&window.phantom.solana)||window.solana;
+    $('plog').textContent='';
+    if(!window.VertPadLaunch){plog('Launch code')('err','missing. Run npm run build.');return}
+    if(!p){plog('Wallet')('err','Phantom was not found');return}
+    $('mkplat').disabled=$('claimplat').disabled=true;
+    try{var r=await p.connect();st=await fetch('/api/state').then(function(x){return x.json()});window.VERTPAD_DEVNET_PROXY=!!st.devnetProxy;await fn(p,r.publicKey.toString())}catch(e){console.error(e);plog('Stopped')('err',(e&&e.message)||String(e))}
+    $('mkplat').disabled=$('claimplat').disabled=false;
+  }
+  $('mkplat').addEventListener('click',function(){withWallet(async function(p,user){
+    var id=await window.VertPadLaunch.createPlatform({cluster:st.cluster,programId:st.program,wallet:p,user:user,web:location.origin,img:location.origin+'/apple-touch-icon.png',feeBps:Math.round(parseFloat($('pfee').value)*100),creatorFeeBps:Math.round(parseFloat($('cfee').value)*100)},plog);
+    plog('Platform address')('ok',id+'  (set PLATFORM_ID to this)');
+  })});
+  $('claimplat').addEventListener('click',function(){withWallet(async function(p,user){
+    if(!st.ownPlatform){plog('Platform')('err','PLATFORM_ID is not set');return}
+    var n=await window.VertPadLaunch.platformFees(st.cluster,st.program,st.platformId);
+    if(!(n>0)){plog('Platform fees')('ok','nothing to claim');return}
+    plog('Waiting')('ok',n.toFixed(6)+' SOL');
+    await window.VertPadLaunch.claimPlatformFees({cluster:st.cluster,programId:st.program,platformId:st.platformId,wallet:p,user:user},plog);
+  })});
+  $('go').addEventListener('click',load);
+  $('tok').addEventListener('keydown',function(e){if(e.key==='Enter')load()});
+})();
+</script>
+</body>
+</html>

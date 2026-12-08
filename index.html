@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/favicon.svg?v=sp2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Vert Pad Coin Launchpad</title>
+<meta name="description" content="Launch up to three coins at once on Raydium LaunchLab or pump.fun, from your own wallet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vert Pad">
+<meta property="og:title" content="Vert Pad: launch up to three coins at once">
+<meta property="og:description" content="Launch up to three coins at once on Raydium LaunchLab or pump.fun, from your own wallet.">
+<meta property="og:url" content="https://vertpad.xyz/">
+<meta property="og:image" content="https://vertpad.xyz/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vert Pad: launch up to three coins at once">
+<meta name="twitter:description" content="Launch up to three coins at once on Raydium LaunchLab or pump.fun, from your own wallet.">
+<meta name="twitter:image" content="https://vertpad.xyz/share-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT@9..144,600..700,100&display=swap">
+<meta name="theme-color" content="#0b2e1f">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="app">
+<aside class="side">
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#b6f23a"/><rect x="13" y="30" width="10" height="21" rx="5" fill="#0b2e1f"/><rect x="27" y="13" width="10" height="38" rx="5" fill="#0b2e1f"/><rect x="41" y="22" width="10" height="29" rx="5" fill="#1f7a4a"/></svg><span>Vert Pad</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="#explore" data-tab="explore" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore</span></a>
+    <a href="#create" data-tab="create"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg><span>Launch</span></a>
+    <a href="#fees" data-tab="fees"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Claim fees</span></a>
+    <a href="#guide" data-tab="guide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Docs</span></a>
+  </nav>
+  <div class="sidefoot"><button class="linkbtn" id="wbtn" type="button"><span id="wlabel">Connect Wallet</span></button><span class="net">Network <b id="net">Solana Devnet</b></span></div>
+</aside>
+<main class="main">
+  <!-- Explore -->
+  <section id="tab-explore">
+    <div class="intro">
+      <svg class="route" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M60 80 C200 80 300 130 500 118"/><path d="M500 118 C700 105 780 22 940 22"/><path d="M500 118 C720 118 800 80 940 80"/><path d="M500 118 C700 125 780 140 940 140"/>
+      </svg>
+      <div class="from" aria-hidden="true"><i></i><small>your wallet</small></div>
+      <div class="to" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1>Launch three coins <span>with one approval.</span></h1>
+      <p class="lead">Have an idea for a coin but not sure which ticker or logo to use? Launch up to three at once and see which one is right.</p>
+      <p>Fill up to three slots, pick Raydium LaunchLab or pump.fun, and approve the batch in your own wallet. Vert Pad never holds your SOL.</p>
+      <div class="cta"><a href="#create" data-tab="create" class="btn go lg">Launch coins</a><a href="#guide" data-tab="guide" class="btn lg">Docs</a></div>
+    </div>
+    <div class="ca" id="cabar" hidden><span><b>CA:</b> <code id="catext"></code></span><button class="btn" id="cacopy" type="button">Copy CA</button></div>
+    <div class="ticker" id="ticker" hidden><div class="trk" id="trk"></div></div>
+    <ol class="how">
+      <li><b><i>1</i>Pick</b><span>Choose LaunchLab or pump.fun.</span></li>
+      <li><b><i>2</i>Fill</b><span>Add a name, ticker and image for up to three coins.</span></li>
+      <li><b><i>3</i>Approve</b><span>Your wallet signs the batch.</span></li>
+      <li><b><i>4</i>Claim</b><span>Collect your creator fees from trades.</span></li>
+    </ol>
+    <ul class="facts">
+      <li><b>Your wallet, your keys</b><span>Vert Pad never asks for them.</span></li>
+      <li><b>Checked before you sign</b><span>Every launch is verified and dry run.</span></li>
+      <li><b>Read from the chain</b><span>Coin pages show public on-chain numbers.</span></li>
+    </ul>
+    <div class="finder">
+      <div class="filters" id="filters" role="group" aria-label="Launchpad">
+        <button type="button" class="f on" data-f="">All</button><button type="button" class="f" data-f="launchlab">Raydium LaunchLab</button><button type="button" class="f" data-f="pump">pump.fun</button>
+      </div>
+      <input type="text" id="search" placeholder="Search name or ticker" aria-label="Search name or ticker" maxlength="32">
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note" id="lempty" hidden></p>
+    <p class="note" id="lcount"></p>
+  </section>
+
+  <!-- Create Coins -->
+  <section id="tab-create" hidden>
+    <div class="hero-batch">
+      <h1>Build your batch</h1>
+      <p>One to three coins on one launchpad, from your own wallet.</p>
+      <div class="rail" id="rail"></div>
+    </div>
+    <div class="step">
+      <h3 id="vhead">Launch on</h3>
+      <div class="in">
+        <div class="venues" role="group" aria-labelledby="vhead">
+          <button type="button" class="venue on" id="v-launchlab" aria-pressed="true"><b>Raydium LaunchLab</b><span>Bonding curve, then a Raydium pool</span></button>
+          <button type="button" class="venue" id="v-pump" aria-pressed="false"><b>pump.fun</b><span id="vpumpnote">Bonding curve on pump.fun</span></button>
+        </div>
+        <p class="note" id="vfee"></p>
+      </div>
+    </div>
+    <div class="step" id="aibox" hidden>
+      <h3>AI ideas</h3>
+      <div class="in">
+        <p class="note">Say what your coin is about, name it if you like, then put a ticker and logo into slot 1, 2 or 3.</p>
+        <div class="aifield"><label for="aiidea">Your idea</label><input type="text" id="aiidea" maxlength="300" placeholder="A sleepy robot that farms moon cabbages"></div>
+        <div class="aifield"><label for="ainame">Coin Name</label><input type="text" id="ainame" maxlength="32" placeholder="Leave empty and AI suggests names" autocomplete="off">
+          <label class="check"><input type="checkbox" id="aiall"> Use for all coins</label></div>
+        <div class="aiask"><button class="btn go" id="aigo" type="button">Get tickers and logos</button></div>
+        <div class="msg" id="aimsg"></div>
+        <div class="aicards" id="aicards"></div>
+        <p class="note" id="aifine" hidden>AI suggestions can resemble existing names or art. Check them yourself before launching.</p>
+      </div>
+    </div>
+
+    <div id="coins"></div>
+    <div class="row" style="margin-bottom:12px"><button class="btn" id="add" type="button">+ Add another coin</button><span class="note" id="addnote"></span></div>
+
+    <div class="bottom" id="bottom">
+      <span class="who" id="summary">1 coin</span>
+      <span class="grow"></span>
+      <button class="btn go lg" id="rev" type="button">Review Launch</button>
+      <button class="btn" id="air" type="button" hidden>Get 1 devnet SOL</button>
+      <span class="fine2">Solana network fees are paid in SOL.</span>
+    </div>
+    <div class="msg" id="msg" style="margin-top:6px"></div>
+
+    <div class="review" id="review" hidden>
+      <h3>Review your batch</h3>
+      <p class="note" id="rvvenue" style="margin:0 0 12px"></p>
+      <div id="rvlist"></div>
+      <p id="rvtotal" style="margin:8px 0 0;font-weight:700"></p>
+      <div class="row"><button class="btn go lg" id="go" type="button">Launch</button><button class="btn" id="edit" type="button">Edit</button></div>
+      <p class="note" id="rvnote" style="margin:8px 0 0"></p>
+    </div>
+    <div class="log" id="log"></div>
+    <div id="results"></div>
+  </section>
+
+  <template id="coinform">
+    <div class="step coinform">
+      <h3><span class="title">Coin</span> <button class="cp remove" type="button">Remove</button></h3>
+      <div class="in"><table class="form"><tbody>
+        <tr><td class="k"><label>Coin Name <span class="req">*</span></label></td><td><input type="text" class="nm" maxlength="32" placeholder="Block Party" autocomplete="off"></td><td class="h">Name shown</td></tr>
+        <tr class="airow"><td class="k"></td><td><button type="button" class="btn aifill">Make ticker and logo</button><div class="aifillmsg msg" role="status"></div></td><td class="h">AI keeps your name</td></tr>
+        <tr><td class="k"><label>Ticker Symbol <span class="req">*</span></label></td><td><input type="text" class="tk short" maxlength="10" placeholder="BLOCK" autocomplete="off"></td><td class="h">Different for each coin</td></tr>
+        <tr><td class="k"><label>Coin Image <span class="req">*</span></label></td><td><input type="file" class="logofile" accept="image/png,image/jpeg,image/webp,image/gif"> <span class="thumb">&#9671;</span></td><td class="h">Up to 8 MB</td></tr>
+        <tr><td class="k"><label>Your First Buy</label></td><td><input type="text" class="buy short" value="0.1" inputmode="decimal"> SOL</td><td class="h buyhint"></td></tr>
+        <tr><td class="k"><label>Description</label></td><td><textarea class="ds" maxlength="500"></textarea></td><td class="h">Optional</td></tr>
+      </tbody></table>
+      <details><summary>Optional links</summary><table class="form"><tbody>
+        <tr><td class="k"><label>Twitter / X</label></td><td><input type="text" class="tw" placeholder="@yourcoin or a post link" maxlength="120"></td><td class="h">Handle or x.com link</td></tr>
+        <tr><td class="k"><label>Website</label></td><td><input type="text" class="ws" placeholder="https://yourcoin.xyz" maxlength="120"></td><td class="h">https://</td></tr>
+        <tr><td class="k"><label>After Launch</label></td><td><select class="og" aria-label="After launch"><option value="">Stay on this page</option><option value="gmgn">Open this coin on GMGN</option><option value="padre">Open this coin on Padre</option></select></td><td class="h">Opens a new tab. Allow pop-ups to open more than one</td></tr>
+      </tbody></table></details>
+      </div>
+    </div>
+  </template>
+
+  <!-- Creator fees -->
+  <section id="tab-fees" hidden>
+    <div class="sect"><h2>Creator Fees</h2><p>Connect the wallet you launched from. Raydium LaunchLab fees collect in one vault for all your coins there. Each pump.fun coin with a fee split collects its own, and <b>Pay out</b> sends you and Vert Pad your parts.</p></div>
+    <div class="row" style="margin-top:0"><button class="btn go" id="feechk" type="button">Check My Fees</button></div>
+    <div class="log" id="feelog"></div>
+    <div id="feelist"></div>
+  </section>
+
+  <!-- Launch guide -->
+  <section id="tab-guide" hidden>
+    <div class="sect"><h2>Launch Guide</h2>
+      <ol>
+        <li>Press <b>Connect Wallet</b> and approve Phantom.</li>
+        <li>Choose where to launch: <b>Raydium LaunchLab</b> or <b>pump.fun</b>. The whole batch uses the same one.</li>
+        <li>Fill in a coin. Press <b>Add another coin</b> for a second or third.</li>
+        <li>Press <b>Review Launch</b>, check every coin, then <b>Launch</b>.</li>
+        <li>Sign the free sign-in message, then approve the launch transactions.</li>
+      </ol>
+      <p><b>Does Vert Pad hold my SOL?</b> No. You sign every transaction in your own wallet and pay its fees.</p>
+      <p><b>Where do the coins trade?</b> On the bonding curve of the launchpad you chose. A coin that fills its curve moves to a Raydium CPMM pool (LaunchLab) or to PumpSwap (pump.fun).</p>
+      <p><b>What does Vert Pad take on pump.fun?</b> A share of the coin's creator fees, shown before you launch. It is a split written on-chain inside your launch.</p>
+      <p><b>Is the batch all or nothing?</b> No. Each coin is its own transaction, so one can fail while the others launch.</p>
+      <p><b>Can I try it first?</b> Yes. Vert Pad starts on devnet, which uses free test money.</p>
+    </div>
+  </section>
+
+  <p class="fine">Launching creates real coins on Solana's <span id="fnet">devnet</span>. You sign every transaction in your own wallet and pay its fees; Vert Pad never holds your SOL. A coin can lose all of its value. Vert Pad does not vouch for any coin launched here. Nothing here is financial advice. Vert Pad is not affiliated with or endorsed by Hormel Foods or the SPAM&reg; brand.</p>
+</main>
+
+<script src="/launch.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
