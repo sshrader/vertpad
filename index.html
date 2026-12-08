@@ -23,11 +23,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT@9..144,600..700,100&display=swap">
 <meta name="theme-color" content="#060d0a">
+<script>try{var t=localStorage.getItem("vertpad-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="app">
 <aside class="side">
-  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#b6f23a"/><rect x="12" y="38" width="8" height="14" rx="4" fill="#07110d"/><rect x="24" y="28" width="8" height="24" rx="4" fill="#07110d"/><rect x="36" y="18" width="8" height="34" rx="4" fill="#07110d"/><circle cx="52" cy="13" r="5" fill="#07110d"/></svg><span>Vert Pad</span></a>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="lt" width="64" height="64" rx="16" fill="#b6f23a"/><rect class="dk" x="12" y="38" width="8" height="14" rx="4" fill="#07110d"/><rect class="dk" x="24" y="28" width="8" height="24" rx="4" fill="#07110d"/><rect class="dk" x="36" y="18" width="8" height="34" rx="4" fill="#07110d"/><circle class="dk" cx="52" cy="13" r="5" fill="#07110d"/></svg><span>Vert Pad</span></a>
   <nav class="nav" aria-label="Main">
     <a href="#explore" data-tab="explore" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore</span></a>
     <a href="#create" data-tab="create"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg><span>Launch</span></a>
@@ -177,6 +178,7 @@
 
 <script src="/launch.js"></script>
 <script src="/app.js"></script>
+<script src="/theme.js" defer></script>
 <script src="/jump.js" defer></script>
 </body>
 </html>

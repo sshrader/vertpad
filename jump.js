@@ -10,10 +10,17 @@
   var ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  var LIME = '182,242,58', W = 0, H = 0, dpr = 1;
+  var LIME = '182,242,58', A2 = '#d4ff7a', MOON = '#eaffe0', INK = '#0a1a08', W = 0, H = 0, dpr = 1;
   var G = 0.42, JUMP = -11.6, R = 21;            // gravity, jump speed and coin radius, in px per 60th of a second
   var meters = 0, plats = [], stars = [], coin, topY, lastT = 0, running = false, raf = 0, squash = 0;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Colors come from the page's theme (CSS variables), and are read again whenever the theme changes.
+  function colors() {
+    var cs = getComputedStyle(document.documentElement), v = function (n, d) { return (cs.getPropertyValue(n) || '').trim() || d; };
+    LIME = v('--acc-rgb', LIME); A2 = v('--accent2', A2); MOON = v('--moon', MOON); INK = v('--onaccent', INK);
+  }
+  colors();
+  window.addEventListener('vertpad-theme', function () { colors(); if (!running) draw(); });
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
 
   // Every level gets a still platform within the coin's sideways reach of the one below. Some levels also get a
@@ -115,12 +122,12 @@
   var trail = [];
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#eaffe0';
+    ctx.fillStyle = MOON;
     stars.forEach(function (s) { ctx.globalAlpha = 0.3 + s.p; ctx.fillRect(s.x, s.y, s.s * 1.6, s.s * 1.6); });
     ctx.globalAlpha = 1;
     plats.forEach(function (p) {
       var g = ctx.createLinearGradient(0, p.y, 0, p.y + 14);
-      g.addColorStop(0, p.v ? '#e6ff9a' : '#c8ff52'); g.addColorStop(1, p.v ? 'rgba(150,235,120,.65)' : 'rgba(120,210,60,.6)');
+      g.addColorStop(0, p.v ? MOON : A2); g.addColorStop(1, 'rgba(' + LIME + ',' + (p.v ? 0.45 : 0.6) + ')');
       ctx.shadowColor = 'rgba(' + LIME + ',' + (0.55 + (p.hit || 0) * 0.45) + ')'; ctx.shadowBlur = 20 + (p.hit || 0) * 22;
       ctx.globalAlpha = p.born == null ? 1 : Math.min(1, p.born += 0.05); ctx.fillStyle = g; roundRect(p.x, p.y, p.w, 14, 7); ctx.fill(); ctx.globalAlpha = 1;
     });
@@ -134,10 +141,10 @@
     var sy = 1 - squash * 0.22, sx = 1 + squash * 0.2;
     ctx.save(); ctx.translate(coin.x, coin.y + R * (1 - sy)); ctx.scale(sx, sy);
     ctx.shadowColor = 'rgba(' + LIME + ',.95)'; ctx.shadowBlur = 34;
-    ctx.fillStyle = '#b6f23a'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.3); ctx.fill();
+    ctx.fillStyle = 'rgb(' + LIME + ')'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.3); ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(10,26,8,.55)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, R * 0.7, 0, 6.3); ctx.stroke();
-    ctx.fillStyle = 'rgba(10,26,8,.75)'; ctx.beginPath(); ctx.moveTo(-7, -5); ctx.lineTo(0, 8); ctx.lineTo(7, -5); ctx.lineTo(4, -5); ctx.lineTo(0, 2); ctx.lineTo(-4, -5); ctx.closePath(); ctx.fill(); // a "V"
+    ctx.strokeStyle = INK; ctx.globalAlpha = 0.6; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, R * 0.7, 0, 6.3); ctx.stroke();
+    ctx.globalAlpha = 0.85; ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-7, -5); ctx.lineTo(0, 8); ctx.lineTo(7, -5); ctx.lineTo(4, -5); ctx.lineTo(0, 2); ctx.lineTo(-4, -5); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; // a "V"
     ctx.restore();
     ctx.font = '600 13px ui-monospace,Menlo,monospace'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(' + LIME + ',.8)';
     ctx.fillText('\u25B2 ' + Math.round(meters).toLocaleString() + ' m', W - 18, H - 18);
