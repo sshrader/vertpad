@@ -8,9 +8,9 @@
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 
   /* ---------- tabs ---------- */
-  var TABS=['explore','create','fees','guide'];
+  var TABS=['create','explore','fees','guide'];
   function showTab(name){
-    if(TABS.indexOf(name)<0)name='explore';
+    if(TABS.indexOf(name)<0)name='create';
     TABS.forEach(function(t){$('tab-'+t).hidden=t!==name});
     [].slice.call(document.querySelectorAll('.nav a')).forEach(function(a){var on=a.dataset.tab===name;a.className=on?'on':'';if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   }
@@ -175,7 +175,7 @@
       if(r.dev)t.appendChild(el('span','note mono','by '+r.dev));
       a.appendChild(t);g.appendChild(a);
     });
-    var e=$('lempty');e.hidden=!!list.length;e.textContent=all.length?'No coin matches that.':'No coins have been launched here yet. Press Launch coins to make the first.';
+    var e=$('lempty');e.hidden=!!list.length;e.textContent=all.length?'No coin matches that.':'No coins have been launched here yet. Press Launch to make the first.';
   }
   // The newest coins drift past under the headline. Redrawn only when they change, so the motion does not restart.
   function drawTicker(){
