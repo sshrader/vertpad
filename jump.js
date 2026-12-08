@@ -5,28 +5,35 @@
   'use strict';
   var canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42';
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:1';
   document.body.insertBefore(canvas, document.body.firstChild);
   var ctx = canvas.getContext('2d');
   if (!ctx) return;
 
   var LIME = '182,242,58', W = 0, H = 0, dpr = 1;
-  var G = 0.42, JUMP = -11.6, R = 15;            // gravity, jump speed and coin radius, in px per 60th of a second
-  var plats = [], stars = [], coin, topY, lastT = 0, running = false, raf = 0, squash = 0;
+  var G = 0.42, JUMP = -11.6, R = 21;            // gravity, jump speed and coin radius, in px per 60th of a second
+  var meters = 0, plats = [], stars = [], coin, topY, lastT = 0, running = false, raf = 0, squash = 0;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
 
+  // Every level gets a still platform within the coin's sideways reach of the one below. Some levels also get a
+  // sliding platform as decoration; it swings around its starting point and is never the only way up.
+  var chain = null;
   function addPlatform(y, x) {
-    var w = rnd(70, 110), prev = plats[plats.length - 1];
-    // Each platform stays within the coin's sideways reach of the one below it.
-    var near = prev ? prev.x + prev.w / 2 + rnd(-170, 170) - w / 2 : rnd(10, W - w - 10);
-    plats.push({ x: x == null ? Math.max(10, Math.min(near, Math.max(11, W - w - 10))) : x, y: y, w: w, v: Math.random() < 0.18 ? (Math.random() < 0.5 ? -1 : 1) * rnd(0.6, 1.3) : 0 });
+    var w = rnd(90, 140);
+    var near = chain ? chain.x + chain.w / 2 + rnd(-170, 170) - w / 2 : rnd(10, W - w - 10);
+    var p = { x: x == null ? Math.max(10, Math.min(near, Math.max(11, W - w - 10))) : x, y: y, w: w, v: 0 };
+    plats.push(p); chain = p;
+    if (Math.random() < 0.3) {
+      var mw = rnd(80, 120), mx = rnd(10, Math.max(11, W - mw - 10));
+      plats.push({ x: mx, ox: mx, r: rnd(60, 130), y: y + rnd(-22, 22), w: mw, v: (Math.random() < 0.5 ? -1 : 1) * rnd(0.6, 1.3) });
+    }
   }
   function fill() {
     while (topY > -160) { topY -= rnd(62, 118); addPlatform(topY); }
   }
   function reset() {
-    plats = []; stars = [];
+    plats = []; stars = []; chain = null;
     var base = H - 60;
     addPlatform(base, W / 2 - 50);
     topY = base; fill();
@@ -45,23 +52,35 @@
     else { plats.forEach(function (p) { p.x = Math.min(p.x, Math.max(0, W - p.w)); }); coin.x = Math.min(coin.x, W); }
   }
 
-  // The coin steers itself toward the nearest platform above it, wrapping around the screen edges.
+  // The coin plans its landing: of every platform it can still reach before it comes down, it aims for the
+  // highest one (so it keeps climbing) and steers toward the nearest point on it, wrapping around the screen edges.
   function steer() {
-    var best = null, bd = 1e9, falling = coin.vy > 0, foot = coin.y + R;
+    var foot = coin.y + R, best = null, bt = 1, top = 1e9;
     for (var i = 0; i < plats.length; i++) {
-      var p = plats[i], rise = foot - p.y;      // positive: the platform is above the coin's feet
-      if (falling ? (rise > 0 || rise < -170) : (rise < 8 || rise > 150)) continue;
-      var cx = p.x + p.w / 2, dx = cx - coin.x;
+      var p = plats[i], disc = coin.vy * coin.vy + 2 * G * (p.y - foot);
+      if (disc < 0) continue;                                   // too high for this jump
+      var t = (-coin.vy + Math.sqrt(disc)) / G;                 // frames until its feet reach the platform's top, on the way down
+      if (t < 3 || p.y > H + 20) continue;
+      var lo = p.x + p.v * t + 10, hi = p.x + p.v * t + p.w - 10;
+      var aim = Math.max(lo, Math.min(hi, coin.x)), dx = aim - coin.x;
       if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
-      var d = Math.abs(dx) + Math.abs(rise) * 0.6;
-      if (d < bd) { bd = d; best = dx; }
+      if (Math.abs(dx) > 4.3 * t) continue;                     // cannot get there in time
+      if (p.y < top) { top = p.y; best = dx; bt = t; }
     }
-    var want = best == null ? 0 : Math.max(-4.2, Math.min(4.2, best * 0.07));
-    coin.vx += (want - coin.vx) * 0.12;
+    // Nothing higher is within reach (a platform slid away, or the start was awkward): one grows in nearby.
+    if (best == null || top > foot - 24) {
+      if (coin.vy < -8) {
+        var w = rnd(90, 130), py = foot - rnd(70, 100);
+        var np = { x: Math.max(8, Math.min(W - w - 8, coin.x + rnd(-110, 110) - w / 2)), y: py, w: w, v: 0, born: 0 };
+        plats.push(np); chain = np;
+      }
+    }
+    var want = best == null ? 0 : Math.max(-4.4, Math.min(4.4, best / bt));
+    coin.vx += (want - coin.vx) * 0.2;
   }
 
   function step(k) {
-    plats.forEach(function (p) { if (p.v) { p.x += p.v * k; if (p.x < 0 || p.x + p.w > W) p.v = -p.v; } });
+    plats.forEach(function (p) { if (p.v) { p.x += p.v * k; if (Math.abs(p.x - p.ox) > p.r || p.x < 0 || p.x + p.w > W) p.v = -p.v; } });
     steer();
     var prev = coin.y;
     coin.vy += G * k; coin.y += coin.vy * k; coin.x += coin.vx * k;
@@ -78,7 +97,7 @@
     var line = H * 0.42;
     if (coin.y < line) {
       var dy = line - coin.y;
-      coin.y = line; topY += dy;
+      coin.y = line; topY += dy; meters += dy / 9;
       plats.forEach(function (p) { p.y += dy; });
       stars.forEach(function (s) { s.y += dy * s.p; if (s.y > H) { s.y -= H; s.x = rnd(0, W); } });
     }
@@ -96,30 +115,32 @@
   var trail = [];
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(234,255,224,.5)';
-    stars.forEach(function (s) { ctx.globalAlpha = 0.25 + s.p; ctx.fillRect(s.x, s.y, s.s, s.s); });
+    ctx.fillStyle = '#eaffe0';
+    stars.forEach(function (s) { ctx.globalAlpha = 0.3 + s.p; ctx.fillRect(s.x, s.y, s.s * 1.6, s.s * 1.6); });
     ctx.globalAlpha = 1;
     plats.forEach(function (p) {
-      var g = ctx.createLinearGradient(0, p.y, 0, p.y + 12);
-      g.addColorStop(0, 'rgba(' + LIME + ',' + (0.9 + (p.hit || 0) * 0.1) + ')'); g.addColorStop(1, 'rgba(' + LIME + ',.25)');
-      ctx.shadowColor = 'rgba(' + LIME + ',' + (0.25 + (p.hit || 0) * 0.5) + ')'; ctx.shadowBlur = 14 + (p.hit || 0) * 14;
-      ctx.fillStyle = g; roundRect(p.x, p.y, p.w, 10, 5); ctx.fill();
+      var g = ctx.createLinearGradient(0, p.y, 0, p.y + 14);
+      g.addColorStop(0, p.v ? '#e6ff9a' : '#c8ff52'); g.addColorStop(1, p.v ? 'rgba(150,235,120,.65)' : 'rgba(120,210,60,.6)');
+      ctx.shadowColor = 'rgba(' + LIME + ',' + (0.55 + (p.hit || 0) * 0.45) + ')'; ctx.shadowBlur = 20 + (p.hit || 0) * 22;
+      ctx.globalAlpha = p.born == null ? 1 : Math.min(1, p.born += 0.05); ctx.fillStyle = g; roundRect(p.x, p.y, p.w, 14, 7); ctx.fill(); ctx.globalAlpha = 1;
     });
     ctx.shadowBlur = 0;
     // a short fading trail under the coin while it climbs
-    trail.push({ x: coin.x, y: coin.y }); if (trail.length > 14) trail.shift();
+    trail.push({ x: coin.x, y: coin.y }); if (trail.length > 20) trail.shift();
     for (var i = 0; i < trail.length; i++) {
       var t = trail[i], a = i / trail.length;
-      ctx.fillStyle = 'rgba(' + LIME + ',' + (a * 0.14) + ')'; ctx.beginPath(); ctx.arc(t.x, t.y, R * (0.35 + a * 0.5), 0, 6.3); ctx.fill();
+      ctx.fillStyle = 'rgba(' + LIME + ',' + (a * 0.32) + ')'; ctx.beginPath(); ctx.arc(t.x, t.y, R * (0.3 + a * 0.6), 0, 6.3); ctx.fill();
     }
     var sy = 1 - squash * 0.22, sx = 1 + squash * 0.2;
     ctx.save(); ctx.translate(coin.x, coin.y + R * (1 - sy)); ctx.scale(sx, sy);
-    ctx.shadowColor = 'rgba(' + LIME + ',.7)'; ctx.shadowBlur = 22;
+    ctx.shadowColor = 'rgba(' + LIME + ',.95)'; ctx.shadowBlur = 34;
     ctx.fillStyle = '#b6f23a'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.3); ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(10,26,8,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R * 0.7, 0, 6.3); ctx.stroke();
-    ctx.fillStyle = 'rgba(10,26,8,.75)'; ctx.beginPath(); ctx.moveTo(-5, -4); ctx.lineTo(0, 6); ctx.lineTo(5, -4); ctx.lineTo(3, -4); ctx.lineTo(0, 1.5); ctx.lineTo(-3, -4); ctx.closePath(); ctx.fill(); // a "V"
+    ctx.strokeStyle = 'rgba(10,26,8,.55)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, R * 0.7, 0, 6.3); ctx.stroke();
+    ctx.fillStyle = 'rgba(10,26,8,.75)'; ctx.beginPath(); ctx.moveTo(-7, -5); ctx.lineTo(0, 8); ctx.lineTo(7, -5); ctx.lineTo(4, -5); ctx.lineTo(0, 2); ctx.lineTo(-4, -5); ctx.closePath(); ctx.fill(); // a "V"
     ctx.restore();
+    ctx.font = '600 13px ui-monospace,Menlo,monospace'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(' + LIME + ',.8)';
+    ctx.fillText('\u25B2 ' + Math.round(meters).toLocaleString() + ' m', W - 18, H - 18);
   }
 
   function frame(t) {
