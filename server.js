@@ -616,6 +616,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/health') return send(res, 200, { ok: true });
     if (p === '/fonts/souvenir-bold.woff2') return serveStatic(res, path.join(__dirname, 'fonts', 'souvenir-bold.woff2'), 'font/woff2');
     if (p === '/style.css') return serveStatic(res, path.join(__dirname, 'style.css'), 'text/css; charset=utf-8', { 'Cache-Control': 'no-cache' });
+    if (p === '/jump.js') return serveStatic(res, path.join(__dirname, 'jump.js'), 'application/javascript; charset=utf-8', { 'Cache-Control': 'no-cache' });
     if (p === '/app.js') return serveStatic(res, path.join(__dirname, 'app.js'), 'application/javascript; charset=utf-8', { 'Cache-Control': 'no-cache' });
     if (p === '/launch.js') {
       if (!fs.existsSync(LAUNCH_JS)) return send(res, 404, 'Not built yet. Run npm run build.');
