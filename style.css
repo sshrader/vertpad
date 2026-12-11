@@ -361,19 +361,3 @@ body.app:before{margin:0 0 0 -220px;position:relative;z-index:4}
 .rcol .how li:after{content:'';position:absolute;left:10px;right:10px;bottom:5px;height:6px;border-radius:99px;background:linear-gradient(180deg,var(--accent2),rgba(var(--acc-rgb),.5));opacity:.45}
 @media(max-width:820px){.hud{display:none}.side .nav{gap:2px}.side .nav a{padding:8px 9px 14px}.side .nav a:after{bottom:2px;height:7px}.side .nav a.on:before{display:none}}
 @media(prefers-reduced-motion:reduce){.side .nav a.on:before{animation:none}}
-
-/* the Play tab: the game itself is the background canvas; this is the score and the start card */
-#tab-play{min-height:calc(100vh - 80px);position:relative}
-.playhud{display:flex;gap:10px;justify-content:center}
-.playhud>div{display:grid;gap:2px;min-width:120px;padding:8px 16px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-align:center}
-.playhud span{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.playhud b{font:700 22px var(--mono);color:var(--accent)}
-.playcard{max-width:440px;margin:14vh auto 0;padding:26px 26px 22px;text-align:center;border:1px solid var(--line);border-radius:20px;background:var(--panel);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 24px 70px -20px rgba(0,0,0,.7)}
-.playcard h1{margin:0 0 8px;font:800 clamp(26px,5vw,36px)/1.05 var(--head);letter-spacing:-.035em}
-.playcard p{margin:0 0 18px;color:var(--dim)}
-.playcard .keys{margin:16px 0 0;font-size:13px}
-kbd{font:600 12px var(--mono);padding:2px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--raise);color:var(--ink)}
-.touchhint{display:none;position:fixed;left:0;right:0;bottom:22px;justify-content:space-between;padding:0 26px;font-size:46px;line-height:1;color:var(--accent);opacity:.3;pointer-events:none}
-@media(hover:none){#tab-play:not([hidden]) .touchhint{display:flex}}
-body.playing{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
-body.playing .playcard{display:none}
