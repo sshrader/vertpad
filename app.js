@@ -72,7 +72,6 @@
     coins.push(c);$('coins').appendChild(box);
     if($('aiall').checked)q(c,'.nm').value=$('ainame').value.trim();
     q(c,'.logofile').addEventListener('change',function(){pickImage(c)});
-    q(c,'.aifill').addEventListener('click',function(){fillCoin(c)});
     box.addEventListener('input',function(){$('review').hidden=true;redraw()});
     q(c,'.remove').addEventListener('click',function(){if(running)return;coins.splice(coins.indexOf(c),1);box.remove();$('review').hidden=true;redraw()});
     redraw();
