@@ -48,7 +48,7 @@
   }
   function squareTo(im,px){var c=document.createElement('canvas');c.width=c.height=px;var x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,px,px);return c.toDataURL('image/png')}
   // The image is squared to a PNG in the browser.
-  function showImage(c,url){c.logo=url;var th=q(c,'.thumb');th.style.backgroundImage=url?'url('+url+')':'';th.textContent=url?'':'◇';drawRail()}
+  function showImage(c,url){c.logo=url;var th=q(c,'.thumb');th.style.backgroundImage=url?'url('+url+')':'';th.textContent=url?'':'◇'}
   function loadImage(c,src,done){
     var my=++c.token,im=new Image();showImage(c,null);
     im.onload=function(){
